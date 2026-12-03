@@ -14,50 +14,53 @@ O **Radio Server Easy Delivery Co.** resolve isso rodando localmente em `http://
 
 ## 📂 Estrutura do Projeto
 
+Os arquivos do projeto ficam dentro da pasta [`Radio Server Easy Delivery Co.`](https://github.com/kayronnBR/Radio-Server-Easy-Delivery-Co./tree/main/Radio%20Server%20Easy%20Delivery%20Co.):
+
 ```text
-radio-server-easy-delivery-co/
-├── radio_server.py     # Servidor HTTP local que faz a ponte e transcodificação para MP3
-├── ligado.sh           # Script para iniciar o servidor em segundo plano
-├── desligado.sh        # Script para encerrar o servidor e liberar a porta 8080
-└── README.md           # Documentação do projeto
+Radio-Server-Easy-Delivery-Co./
+└── Radio Server Easy Delivery Co./
+    ├── radio_server.py     # Servidor HTTP local que faz a ponte e transcodificação para MP3
+    ├── ligado.sh           # Script para iniciar o servidor em segundo plano
+    └── desligado.sh        # Script para encerrar o servidor e liberar a porta 8080
 ```
 
-## ⚙️ Pré-requisitos (Linux)
+## ⚙️ Pré-requisitos
 
-Certifique-se de ter **Python 3** e **FFmpeg** instalados no seu sistema:
+1. **Mod Easy Radio instalado no jogo:**
+   * É obrigatório ter o mod **Easy Radio** (com BepInEx) já instalado e funcionando no *Easy Delivery Co.* para poder configurar as URLs das estações.
+   * Baixe o mod no Nexus Mods: [Easy Radio - Nexus Mods](https://www.nexusmods.com/easydeliveryco/mods/20)
 
-* **Ubuntu / Debian / Linux Mint:**
-  ```bash
-  sudo apt update && sudo apt install -y python3 ffmpeg
-  ```
-
-* **Arch Linux / Manjaro:**
-  ```bash
-  sudo pacman -Syu python ffmpeg
-  ```
-
-* **Fedora:**
-  ```bash
-  sudo dnf install -y python3 ffmpeg
-  ```
+2. **Python 3 e FFmpeg no Linux:**
+   * **Ubuntu / Debian / Linux Mint:**
+     ```bash
+     sudo apt update && sudo apt install -y python3 ffmpeg
+     ```
+   * **Arch Linux / Manjaro:**
+     ```bash
+     sudo pacman -Syu python ffmpeg
+     ```
+   * **Fedora:**
+     ```bash
+     sudo dnf install -y python3 ffmpeg
+     ```
 
 ## 🚀 Instalação e Configuração
 
-### 1. Clone ou baixe os arquivos
-
-Coloque os arquivos em uma pasta de sua preferência (por exemplo, dentro do diretório do jogo ou em `~/radio_easy`):
+### 1. Clone o repositório e dê permissão aos scripts
 
 ```bash
-git clone https://github.com/SEU-USUARIO/radio-server-easy-delivery-co.git
-cd radio-server-easy-delivery-co
+git clone https://github.com/kayronnBR/Radio-Server-Easy-Delivery-Co..git
+cd "Radio-Server-Easy-Delivery-Co./Radio Server Easy Delivery Co."
 chmod +x radio_server.py ligado.sh desligado.sh
 ```
 
-> **Nota:** Atualize a variável `RADIO_DIR` dentro do arquivo `ligado.sh` para apontar para a pasta onde você salvou os scripts.
+> **Nota:** Atualize a variável `RADIO_DIR` dentro do arquivo `ligado.sh` para apontar para o caminho completo da pasta onde você salvou os arquivos.
 
-### 2. Configure suas estações (`radio_server.py`)
+### 2. Encontre rádios e configure o `radio_server.py`
 
-Abra o arquivo `radio_server.py` e edite o dicionário `STATIONS` com as rotas locais desejadas e as URLs reais das rádios:
+Você pode buscar URLs de streams de rádios do mundo todo gratuitamente no **[Radio Browser](https://www.radio-browser.info)**.
+
+Depois de copiar o link direto do stream (`.mp3`, `.aac`, Icecast/Shoutcast, etc.), abra o arquivo `radio_server.py` e adicione no dicionário `STATIONS`:
 
 ```python
 STATIONS = {
@@ -67,7 +70,7 @@ STATIONS = {
 }
 ```
 
-> **Dica:** Evite espaços, acentos ou caracteres especiais nos nomes das rotas (ex.: use `/jovempan_florianopolis.mp3`).
+> **Dica:** Evite espaços, acentos ou caracteres especiais nos nomes das rotas locais (ex.: use `/jovempan_florianopolis.mp3`).
 
 ### 3. Configure o mod Easy Radio (`diyksfol.easyradio.cfg`)
 
@@ -87,7 +90,7 @@ Para que o servidor inicie automaticamente ao abrir o jogo pela Steam e seja enc
 2. Em **Opções de Inicialização**, adicione o comando abaixo (ajustando o caminho entre aspas para a sua pasta):
 
 ```bash
-"/caminho/para/radio-server-easy-delivery-co/ligado.sh" && %command%; "/caminho/para/radio-server-easy-delivery-co/desligado.sh"
+"/caminho/para/Radio Server Easy Delivery Co./ligado.sh" && %command%; "/caminho/para/Radio Server Easy Delivery Co./desligado.sh"
 ```
 
 ## 🛠️ Uso Manual e Diagnóstico
