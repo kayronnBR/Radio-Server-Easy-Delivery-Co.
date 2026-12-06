@@ -9,9 +9,12 @@ PORT = 8080
 STATIONS = {
     "/metropolitana.mp3": "https://ice.fabricahost.com.br/metropolitana985sp",
     "/hunterlofi.mp3": "https://live.hunter.fm/lofi_normal",
-    "/JovemPanFMFlorianopolis.mp3": "https://live.paineldj.com.br/proxy/jfloripa?mp=/stream",
+    "/jovempan_florianopolis.mp3": "https://stream.zeno.fm/43860g0v0uhvv",
+    "/kissfm.mp3": "https://26593.live.streamtheworld.com/RADIO_KISSFM_ADP.aac",
+    "/kissfm.aac": "https://26593.live.streamtheworld.com/RADIO_KISSFM_ADP.aac",
     # Adicione outras se quiser:
     # "/radio2.mp3": "URL_DE_OUTRA_RADIO",
+    # "/radio2.aac": "URL_DE_OUTRA_RADIO_AAC",
 }
 
 
@@ -30,33 +33,49 @@ class RadioHandler(BaseHTTPRequestHandler):
             self.send_response(404)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.end_headers()
-            self.wfile.write(b"Estacao nao encontrada. Use /radio.mp3\n")
+            self.wfile.write(b"Estacao nao encontrada.\n")
             return
 
+        wants_aac = path.lower().endswith(".aac")
+        content_type = "audio/aac" if wants_aac else "audio/mpeg"
+
         self.send_response(200)
-        self.send_header("Content-Type", "audio/mpeg")
+        self.send_header("Content-Type", content_type)
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
         self.send_header("Connection", "close")
         self.end_headers()
 
+        if wants_aac:
+            audio_args = [
+                "-c:a", "aac",
+                "-b:a", "128k",
+                "-ar", "44100",
+                "-ac", "2",
+                "-f", "adts",
+            ]
+        else:
+            audio_args = [
+                "-c:a", "libmp3lame",
+                "-b:a", "128k",
+                "-ar", "44100",
+                "-ac", "2",
+                "-write_xing", "0",
+                "-flush_packets", "1",
+                "-f", "mp3",
+            ]
+
         cmd = [
-    "ffmpeg",
-    "-loglevel", "error",
-    "-fflags", "+genpts+discardcorrupt",
-    "-reconnect", "1",
-    "-reconnect_streamed", "1",
-    "-reconnect_on_network_error", "1",
-    "-reconnect_delay_max", "5",
-    "-i", stream_url,
-    "-vn",
-    "-c:a", "libmp3lame",
-    "-b:a", "128k",
-    "-ar", "44100",
-    "-ac", "2",
-    "-write_xing", "0",
-    "-flush_packets", "1",
-    "-f", "mp3",
-    "pipe:1",
+            "ffmpeg",
+            "-loglevel", "error",
+            "-fflags", "+genpts+discardcorrupt",
+            "-reconnect", "1",
+            "-reconnect_streamed", "1",
+            "-reconnect_on_network_error", "1",
+            "-reconnect_delay_max", "5",
+            "-i", stream_url,
+            "-vn",
+            *audio_args,
+            "pipe:1",
         ]
 
         proc = subprocess.Popen(
@@ -91,7 +110,7 @@ class ReusableThreadingHTTPServer(ThreadingHTTPServer):
 
 def main():
     server = ReusableThreadingHTTPServer((HOST, PORT), RadioHandler)
-    print(f"Servidor rodando em http://{HOST}:{PORT}/radio.mp3", flush=True)
+    print(f"Servidor rodando em http://{HOST}:{PORT}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
